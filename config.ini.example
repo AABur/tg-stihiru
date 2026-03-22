@@ -1,0 +1,23 @@
+[bot]
+; Telegram bot token from @BotFather
+token = YOUR_BOT_TOKEN
+
+; Channel username (e.g. @mychannel) or numeric chat ID (e.g. -1001234567890)
+channel_id = @your_channel
+
+[schedule]
+; IANA timezone name
+time_zone = Europe/Moscow
+
+; First post of the day (HH:MM, 24h)
+start_time = 09:00
+
+; Last post of the day (HH:MM, 24h)
+end_time = 21:00
+
+; Hours between consecutive posts
+interval = 3
+
+[authors]
+; Comma-separated list of stihi.ru author slugs (the part after /avtor/)
+authors = sabul, poeziya1, ovbur
