@@ -19,6 +19,7 @@ class Config:
     end_time: time
     interval_hours: int
     authors: list[str]
+    admin_id: int | None = None
 
 
 def _parse_time(value: str) -> time:
@@ -60,6 +61,9 @@ def load_config(path: str = "config.ini") -> Config:
     if not authors:
         raise ValueError("authors list is empty")
 
+    admin_id_raw = parser.get("bot", "admin_id", fallback="").strip()
+    admin_id = int(admin_id_raw) if admin_id_raw else None
+
     return Config(
         token=require("bot", "token"),
         channel_id=require("bot", "channel_id"),
@@ -68,4 +72,5 @@ def load_config(path: str = "config.ini") -> Config:
         end_time=_parse_time(require("schedule", "end_time")),
         interval_hours=int(require("schedule", "interval")),
         authors=authors,
+        admin_id=admin_id,
     )

@@ -5,6 +5,10 @@ token = YOUR_BOT_TOKEN
 ; Channel username (e.g. @mychannel) or numeric chat ID (e.g. -1001234567890)
 channel_id = @your_channel
 
+; Your Telegram user ID for /post admin command (get it from @userinfobot)
+; Leave empty to allow anyone to use /post
+admin_id = 123456789
+
 [schedule]
 ; IANA timezone name
 time_zone = Europe/Moscow

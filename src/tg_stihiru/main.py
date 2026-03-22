@@ -6,7 +6,8 @@ import asyncio
 import logging
 import signal
 
-from telegram import Bot
+from telegram import Update
+from telegram.ext import Application, CommandHandler, ContextTypes
 
 from tg_stihiru.config import load_config
 from tg_stihiru.publisher import send_poem
@@ -25,28 +26,46 @@ async def run() -> None:
     """Run the bot until a stop signal is received."""
     config = load_config()
     state = load_state()
-    bot = Bot(token=config.token)
+
+    app = Application.builder().token(config.token).build()
 
     async def publish_job() -> None:
         try:
             poem, author = await select_next_poem(config, state)
-            await send_poem(bot, config.channel_id, poem)
+            await send_poem(app.bot, config.channel_id, poem)
             save_state(state)
             logger.info("Published poem by %s: %s", author, poem.url)
         except Exception:
             logger.exception("Error during publish job")
 
+    async def cmd_post(update: Update, _context: ContextTypes.DEFAULT_TYPE) -> None:
+        if not update.effective_user or not update.message:
+            return
+        if config.admin_id and update.effective_user.id != config.admin_id:
+            await update.message.reply_text("Not authorized.")
+            return
+        await update.message.reply_text("Posting now...")
+        await publish_job()
+        await update.message.reply_text("Done.")
+
+    app.add_handler(CommandHandler("post", cmd_post))
+
     scheduler = setup_scheduler(publish_job, config)
-    scheduler.start()
-    logger.info("Bot started. Waiting for scheduled slots...")
 
-    stop_event = asyncio.Event()
-    loop = asyncio.get_running_loop()
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        loop.add_signal_handler(sig, stop_event.set)
+    async with app:
+        await app.updater.start_polling()  # type: ignore[union-attr]
+        scheduler.start()
+        logger.info("Bot started. Waiting for scheduled slots...")
 
-    await stop_event.wait()
-    scheduler.shutdown()
+        stop_event = asyncio.Event()
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            loop.add_signal_handler(sig, stop_event.set)
+
+        await stop_event.wait()
+        scheduler.shutdown()
+        await app.updater.stop()  # type: ignore[union-attr]
+
     logger.info("Bot stopped.")
 
 
