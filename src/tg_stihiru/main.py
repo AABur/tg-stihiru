@@ -53,6 +53,7 @@ async def run() -> None:
     scheduler = setup_scheduler(publish_job, config)
 
     async with app:
+        await app.start()
         await app.updater.start_polling()  # type: ignore[union-attr]
         scheduler.start()
         logger.info("Bot started. Waiting for scheduled slots...")
@@ -65,6 +66,7 @@ async def run() -> None:
         await stop_event.wait()
         scheduler.shutdown()
         await app.updater.stop()  # type: ignore[union-attr]
+        await app.stop()
 
     logger.info("Bot stopped.")
 
