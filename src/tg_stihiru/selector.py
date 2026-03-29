@@ -33,6 +33,13 @@ async def select_next_poem(config: Config, state: State) -> tuple[PoemDetails, s
     Raises:
         RuntimeError: If no poems are found for the current author.
     """
+    if state.author_index >= len(config.authors):
+        logger.warning(
+            "author_index %d out of range (authors: %d), resetting to 0",
+            state.author_index,
+            len(config.authors),
+        )
+        state.author_index = 0
     author_slug = config.authors[state.author_index]
     logger.info("Selecting poem for author: %s", author_slug)
 
