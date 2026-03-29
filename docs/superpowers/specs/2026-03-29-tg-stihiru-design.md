@@ -48,7 +48,7 @@ main.py (entrypoint)                                    │
 ## Modules
 
 ### `config.py`
-Reads `config.ini` via `configparser`. Validates required fields. Parses `start_time`/`end_time` as `datetime.time`. Returns a frozen `Config` dataclass.
+Reads `config.ini` via `configparser`. Validates required fields. Parses `start_time`/`end_time` as `datetime.time`. Returns a `Config` dataclass.
 
 Optional field: `admin_id` (int) — restricts `/post` command to one user.
 
@@ -71,7 +71,7 @@ JSON file (`state.json`) with:
   }
 }
 ```
-`load_state()` returns fresh `State` if file absent. `save_state()` writes atomically.
+`load_state()` returns fresh `State` if file absent. `save_state()` writes in-place (not atomic).
 
 ### `selector.py`
 Core selection logic per publish slot:
@@ -80,22 +80,22 @@ Core selection logic per publish slot:
    - If index out of range (config changed), reset to 0.
 2. Fetch current poem list from scraper.
 3. Compute `new_urls` = poems not in `known_poems`.
-4. Update `known_poems` to current list.
+4. Replace `known_poems` with current list (full replacement, first page only). Side effect: URLs that scroll off the first page disappear from `known_poems` on the next fetch.
 5. Compute `unpublished` = poems not in `published`.
 6. If `unpublished` is empty → reset `published`, use all poems.
 7. If newest new URL is unpublished → pick it. Else → pick random from `unpublished`.
 8. Append chosen URL to `published`. Advance `author_index` (mod len).
-9. Fetch and return `PoemDetails` for chosen URL.
+9. Fetch and return `(PoemDetails, author_slug)` tuple for chosen URL.
 
 ### `publisher.py`
-- Formats caption: `*Title*\nAuthor\nhttps://stihi.ru/...` (Markdown).
+- Formats caption: `*Title*\nAuthor\nhttps://stihi.ru/...` (Markdown v1 / `ParseMode.MARKDOWN`). Special characters `*`, `_`, `` ` `` are escaped in title and author before insertion.
 - If `image_url` is set → `send_photo`. Else → `send_message`.
 
 ### `scheduler.py`
 - `compute_slots(start, end, interval_hours)` → `list[tuple[int, int]]`
   - e.g. 09:00–21:00 / 3h → `[(9,0),(12,0),(15,0),(18,0),(21,0)]`
 - `setup_scheduler(job_fn, config)` → `AsyncIOScheduler`
-  - Uses `asyncio.get_running_loop()` for Python 3.12+ compatibility.
+  - Passes explicit event loop to `AsyncIOScheduler` via `get_running_loop()` (falls back to `get_event_loop()` if no loop is running) to avoid conflicts with python-telegram-bot's loop.
   - Each slot gets a `CronTrigger` with `misfire_grace_time=300s`.
 
 ### `main.py`
@@ -104,7 +104,7 @@ Entrypoint:
 2. Build `Application` (python-telegram-bot).
 3. Register `/post` command handler (admin check if `admin_id` set).
 4. `async with app: app.start() → updater.start_polling() → scheduler.start()`.
-5. Wait for SIGINT/SIGTERM, then shut down gracefully.
+5. Wait for SIGINT/SIGTERM via `asyncio.Event` + signal handlers, then shut down in order: `scheduler.shutdown() → updater.stop() → app.stop()`.
 
 ---
 
@@ -135,7 +135,7 @@ authors = slug1, slug2, slug3
 | Telegram API | `python-telegram-bot` ~21 |
 | HTTP scraping | `httpx` (async) |
 | HTML parsing | `beautifulsoup4` |
-| Scheduling | `apscheduler` ~3.11 |
+| Scheduling | `apscheduler` ~3.10 |
 | Timezone | `pytz` |
 | State | JSON file (stdlib) |
 | Config | `configparser` (stdlib) |
@@ -146,9 +146,9 @@ authors = slug1, slug2, slug3
 
 **HTML scraping over API** — stihi.ru has no public JSON API; all endpoints return server-rendered HTML in windows-1251. Scraper decodes content explicitly.
 
-**JSON file for state** — no database needed for a single-instance bot. Simple, inspectable, version-control friendly.
+**JSON file for state** — no database needed for a single-instance bot. Simple, inspectable, version-control friendly. State is written in-place (not atomic); a crash mid-write could corrupt `state.json`, but this is an acceptable trade-off given the bot's single-instance, low-frequency write pattern.
 
-**`AsyncIOScheduler` with explicit event loop** — Python 3.10+ deprecates `asyncio.get_event_loop()` in some contexts; passing `get_running_loop()` avoids a race condition with python-telegram-bot's event loop.
+**`AsyncIOScheduler` with explicit event loop** — APScheduler must share the same event loop as python-telegram-bot. The loop is captured via `get_running_loop()` (falls back to `get_event_loop()`) and passed explicitly to `AsyncIOScheduler` to avoid scheduler jobs running on a different loop.
 
 **Round-robin at slot level** — one author per slot, not one author per day. Keeps the feed varied even with many authors and infrequent slots.
 
