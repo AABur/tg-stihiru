@@ -52,6 +52,16 @@ def test_save_state_creates_valid_json(tmp_path):
     assert data["authors"] == {}
 
 
+def test_load_state_empty_file(tmp_path):
+    """Empty state file (e.g. created by touch) returns a fresh State."""
+    path = tmp_path / "state.json"
+    path.write_text("", encoding="utf-8")
+
+    state = load_state(str(path))
+    assert state.author_index == 0
+    assert state.authors == {}
+
+
 def test_load_state_with_missing_fields(tmp_path):
     """JSON file with partial data loads without errors."""
     path = tmp_path / "state.json"

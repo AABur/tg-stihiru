@@ -43,7 +43,11 @@ def load_state(path: str = DEFAULT_STATE_PATH) -> State:
         return State()
 
     with state_path.open(encoding="utf-8") as f:
-        data = json.load(f)
+        content = f.read().strip()
+    if not content:
+        logger.info("State file is empty, starting fresh: %s", path)
+        return State()
+    data = json.loads(content)
 
     authors = {
         slug: AuthorState(
