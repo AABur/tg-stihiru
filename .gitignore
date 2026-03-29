@@ -181,3 +181,8 @@ gtm.notes
 
 # Claude Code local settings
 .claude/settings.local.json
+/.gtm/
+
+# Runtime files
+config.ini
+state.json
