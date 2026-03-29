@@ -112,10 +112,10 @@ Expected: output is empty (file is gitignored, not tracked).
 - [ ] **Step 1: Create state file if it doesn't exist**
 
 ```bash
-touch state.json
+touch state.json && chmod 666 state.json
 ```
 
-Docker mounts a missing path as a directory. `touch` ensures the file exists before mounting.
+Docker mounts a missing path as a directory. `touch` ensures the file exists. `chmod 666` allows the container's `appuser` (uid 1000) to write to it regardless of the host uid.
 
 - [ ] **Step 2: Run with mounted config and state volume**
 
