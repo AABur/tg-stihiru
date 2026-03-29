@@ -1,4 +1,5 @@
-.PHONY: verify fix lint format format-check type-check install test test-cov test-matrix test-matrix-cov pysentry
+.PHONY: verify fix lint format format-check type-check install test test-cov test-matrix test-matrix-cov pysentry \
+        docker-build docker-run docker-stop docker-logs
 
 # Verify - check everything without making changes
 verify: lint format-check type-check
@@ -45,3 +46,22 @@ test-matrix-cov:
 # Dependency vulnerability scanning
 pysentry:
 	uv run pysentry-rs
+
+# Docker
+docker-build:
+	docker build -t tg-stihiru .
+
+docker-run:
+	touch state.json && chmod 666 state.json
+	docker run -d \
+		--name tg-stihiru \
+		--restart unless-stopped \
+		-v $(PWD)/config.ini:/app/config.ini:ro \
+		-v $(PWD)/state.json:/app/state.json \
+		tg-stihiru
+
+docker-stop:
+	docker stop tg-stihiru && docker rm tg-stihiru
+
+docker-logs:
+	docker logs -f tg-stihiru
