@@ -30,6 +30,7 @@ async def run() -> None:
     app = Application.builder().token(config.token).build()
 
     async def publish_job() -> None:
+        logger.info("Scheduled publish job triggered")
         try:
             poem, author = await select_next_poem(config, state)
             await send_poem(app.bot, config.channel_id, poem)

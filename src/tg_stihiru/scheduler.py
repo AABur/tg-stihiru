@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Callable, Coroutine
 from datetime import time
@@ -50,7 +51,12 @@ def setup_scheduler(
         Configured (but not yet started) AsyncIOScheduler.
     """
     tz = pytz.timezone(config.time_zone)
-    scheduler = AsyncIOScheduler(timezone=tz)
+    # Pass the running event loop explicitly — required for Python 3.10+ compatibility
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = asyncio.get_event_loop()
+    scheduler = AsyncIOScheduler(timezone=tz, event_loop=loop)
 
     slots = compute_slots(config.start_time, config.end_time, config.interval_hours)
     logger.info(
