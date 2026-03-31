@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 from pathlib import Path
 
@@ -70,3 +71,15 @@ def test_load_state_with_missing_fields(tmp_path):
     state = load_state(str(path))
     assert state.author_index == 3
     assert state.authors == {}
+
+
+def test_default_state_path_from_env(monkeypatch):
+    """STATE_PATH env var overrides the default state file path."""
+    monkeypatch.setenv("STATE_PATH", "/tmp/custom_state.json")
+    import tg_stihiru.storage as storage
+
+    importlib.reload(storage)
+    assert storage.DEFAULT_STATE_PATH == "/tmp/custom_state.json"
+    # Restore default after reload
+    monkeypatch.delenv("STATE_PATH")
+    importlib.reload(storage)

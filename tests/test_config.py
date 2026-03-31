@@ -90,3 +90,56 @@ def test_parse_time_invalid():
         _parse_time("9")
     with pytest.raises(ValueError, match="Invalid time"):
         _parse_time("not-a-time")
+
+
+ENV_VARS = {
+    "BOT_TOKEN": "test-token",
+    "BOT_CHANNEL_ID": "@test_channel",
+    "SCHEDULE_TIMEZONE": "UTC",
+    "SCHEDULE_START": "09:00",
+    "SCHEDULE_END": "21:00",
+    "SCHEDULE_INTERVAL": "3",
+    "AUTHORS": "sabul, ovbur",
+}
+
+
+def test_load_config_from_env(monkeypatch):
+    """All required env vars produce a correct Config object."""
+    for k, v in ENV_VARS.items():
+        monkeypatch.setenv(k, v)
+    config = load_config()
+    assert config.token == "test-token"
+    assert config.channel_id == "@test_channel"
+    assert config.time_zone == "UTC"
+    assert config.start_time == time(9, 0)
+    assert config.end_time == time(21, 0)
+    assert config.interval_hours == 3
+    assert config.authors == ["sabul", "ovbur"]
+    assert config.admin_id is None
+
+
+def test_load_config_env_with_admin_id(monkeypatch):
+    """BOT_ADMIN_ID is parsed as int when present."""
+    for k, v in ENV_VARS.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setenv("BOT_ADMIN_ID", "42")
+    config = load_config()
+    assert config.admin_id == 42
+
+
+def test_load_config_env_missing_required(monkeypatch):
+    """Missing required env var raises ValueError with var name."""
+    for k, v in ENV_VARS.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.delenv("BOT_CHANNEL_ID")
+    with pytest.raises(ValueError, match="BOT_CHANNEL_ID"):
+        load_config()
+
+
+def test_load_config_env_takes_priority_over_file(monkeypatch, tmp_path):
+    """Env vars are used even when config.ini exists."""
+    path = write_config(tmp_path, VALID_CONFIG)
+    for k, v in ENV_VARS.items():
+        monkeypatch.setenv(k, v)
+    config = load_config(path)
+    assert config.token == "test-token"  # from env, not "abc123" from file

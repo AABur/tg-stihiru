@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_STATE_PATH = "state.json"
+DEFAULT_STATE_PATH = os.environ.get("STATE_PATH", "state.json")
 
 
 @dataclass
