@@ -12,7 +12,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock* ./
 
 # Install dependencies (without dev dependencies)
-RUN --mount=type=cache,id=uv-cache,target=/root/.cache/uv \
+RUN --mount=type=cache,id=cacheKey:uv-cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project
 
 # Copy source code
@@ -20,7 +20,7 @@ COPY src/ src/
 COPY README.md ./
 
 # Install the project
-RUN --mount=type=cache,id=uv-cache,target=/root/.cache/uv \
+RUN --mount=type=cache,id=cacheKey:uv-cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable
 
 
