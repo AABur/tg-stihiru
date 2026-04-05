@@ -6,13 +6,14 @@
 
 - Python 3.12+
 - [uv](https://docs.astral.sh/uv/) for package management
+- [prek](https://github.com/abravalheri/prek) for pre-commit hooks (`pip install prek`)
 
 **Install:**
 
 ```bash
 git clone https://github.com/AABur/tg-stihiru.git
 cd tg-stihiru
-uv sync --dev
+make install
 prek install
 ```
 

@@ -19,6 +19,7 @@ Telegram publisher bot that automatically posts poems from [stihi.ru](https://st
 - Resets history per author when all poems are exhausted
 - Sends photo post if image is available, text post otherwise
 - Persistent state across restarts (JSON file)
+- Admin `/post` command to trigger a post immediately
 
 ## Quick Start
 
@@ -49,6 +50,7 @@ The bot starts and waits for the next scheduled slot. Use Ctrl+C to stop.
 [bot]
 token = YOUR_BOT_TOKEN        # from @BotFather
 channel_id = @your_channel    # or numeric chat ID
+admin_id =                    # your Telegram user ID (from @userinfobot); leave empty to allow anyone to use /post
 
 [schedule]
 time_zone = Europe/Moscow     # IANA timezone name
