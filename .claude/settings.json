@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | python3 -c \"import json,sys; d=json.load(sys.stdin); print(d.get('file_path',''))\"); if [[ \"$FILE\" == *.py ]]; then uv run ruff check --fix --quiet \"$FILE\" && uv run ruff format --quiet \"$FILE\"; fi"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | python3 -c \"import json,sys; d=json.load(sys.stdin); print(d.get('file_path',''))\"); if [[ \"$FILE\" == *state.json* ]]; then echo 'ERROR: Do not edit state.json directly — it is runtime bot state' >&2; exit 2; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
