@@ -21,7 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Typing :: Typed",
 ]
-keywords = []
+keywords = ["telegram", "telegram-bot", "python", "stihi-ru", "poetry", "russian", "bot"]
 dependencies = [
     "apscheduler>=3.10,<4.0",
     "beautifulsoup4>=4.12",

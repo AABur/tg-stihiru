@@ -1,5 +1,7 @@
 # tg-stihiru
 
+[🇷🇺 Читать на русском](README.ru.md)
+
 [![CI](https://github.com/AABur/tg-stihiru/actions/workflows/ci.yml/badge.svg)](https://github.com/AABur/tg-stihiru/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/AABur/tg-stihiru/branch/main/graph/badge.svg)](https://codecov.io/gh/AABur/tg-stihiru)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)

@@ -10,7 +10,7 @@ Run `make help` to see all available commands with descriptions.
 
 - Python 3.12+
 - [uv](https://docs.astral.sh/uv/) for package management
-- [prek](https://github.com/abravalheri/prek) for pre-commit hooks (`pip install prek`)
+- [prek](https://prek.j178.dev) for pre-commit hooks (`uv tool install prek`)
 
 **Install:**
 
