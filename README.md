@@ -71,55 +71,6 @@ With `start_time=09:00`, `end_time=21:00`, `interval=3`, posts go out at: 09:00,
 5. When all poems have been published, history resets and the cycle restarts.
 6. State is saved to `state.json` after each post.
 
-## Development
-
-### Prerequisites
-
-- Python 3.12+
-- [uv](https://docs.astral.sh/uv/) for package management
-
-### Setup
-
-```bash
-git clone https://github.com/AABur/tg-stihiru.git
-cd tg-stihiru
-make install
-```
-
-### Running Tests
-
-```bash
-make test
-
-# With coverage
-make test-cov
-
-# Across all Python versions
-make test-matrix
-```
-
-### Code Quality
-
-```bash
-# Run all checks (lint, format, type-check)
-make verify
-
-# Auto-fix lint and format issues
-make fix
-```
-
-### Prek
-
-```bash
-prek install
-prek run --all-files
-```
-## Dependency Updates
-
-This project uses [Renovate](https://renovateapp.com/) to keep dependencies up to date automatically. Renovate will open pull requests when new versions of dependencies are available.
-
-To enable it, install the [Renovate GitHub App](https://github.com/apps/renovate) and grant it access to this repository.
-
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
