@@ -10,7 +10,7 @@ Run `make help` to see all available commands with descriptions.
 
 - Python 3.12+
 - [uv](https://docs.astral.sh/uv/) for package management
-- [prek](https://prek.j178.dev) for pre-commit hooks (`uv tool install prek`)
+- [pre-commit](https://pre-commit.com) for git hooks (`uv tool install pre-commit`)
 
 **Install:**
 
@@ -18,7 +18,7 @@ Run `make help` to see all available commands with descriptions.
 git clone https://github.com/AABur/tg-stihiru.git
 cd tg-stihiru
 make install
-prek install
+pre-commit install
 ```
 
 Copy and fill in the config:
